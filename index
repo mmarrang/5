@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>아르카디아 대서고</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@500;700&family=Nanum+Myeongjo:wght@400;800&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#1d2140;--ink:#3b2a1a;--paper:#ead9ae;--gold:#d8ae52;--wine:#6e2430}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--night);color:var(--ink);font-family:'Gowun Batang',serif;overflow:hidden;word-break:keep-all;line-height:1.7}
+button{font:inherit;cursor:pointer;color:inherit}
+[hidden]{display:none!important}
+#intro{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:32px;z-index:5;background:var(--night);transition:opacity .8s}
+.book{position:relative;width:min(68vw,300px);aspect-ratio:3/4;perspective:1400px;transition:transform 1s .9s}
+.page,.cover{position:absolute;inset:0;border-radius:4px 14px 14px 4px;display:grid;place-content:center;text-align:center;padding:24px}
+.page{background:var(--paper)}
+.cover{background:var(--wine);color:var(--gold);border:8px double var(--gold);transform-origin:left;transition:transform 1.3s;backface-visibility:hidden}
+.cover h1{font-size:2rem;line-height:1.5}
+.open .cover{transform:rotateY(-160deg)}
+.open{transform:scale(2.6)}
+.fade{opacity:0;pointer-events:none}
+#next{background:none;border:2px solid var(--gold);color:var(--gold);width:56px;height:56px;border-radius:50%;font-size:1.5rem}
+nav{position:fixed;top:0;left:0;right:0;display:flex;justify-content:center;gap:4px;padding:10px;background:#2b1c12ee;border-bottom:3px solid var(--gold);z-index:3}
+nav button{background:none;border:0;color:var(--paper);padding:6px 14px}
+nav button:hover{color:var(--gold)}
+#market{position:fixed;inset:0;overflow:hidden;background:linear-gradient(#27305e,#c76b52 55%,#f0b766 68%,#6b4a32 68%,#3d291c)}
+#market video{position:absolute;width:100%;height:100%;object-fit:cover}
+.flags{position:absolute;top:58px;left:0;width:100%;display:flex;justify-content:space-around}
+.flags i{width:28px;height:36px;background:var(--wine);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;animation:sway 2s ease-in-out infinite alternate}
+.flags i:nth-child(3n){background:#2f6b5e}.flags i:nth-child(3n+1){background:var(--gold);animation-delay:-1s}
+.stalls{position:absolute;bottom:30%;width:100%;display:flex;justify-content:space-around;align-items:flex-end}
+.stall{width:23%;text-align:center;font-size:clamp(1.3rem,6vw,3rem);background:#4a2f1f;padding-bottom:8px}
+.stall::before{content:"";display:block;height:34px;margin:0 -8% 8px;background:repeating-linear-gradient(90deg,var(--c,#8e2f3a) 0 16px,var(--paper) 16px 32px);border-radius:4px 4px 14px 14px}
+.walker{position:absolute;left:-15%;font-size:clamp(2rem,8vw,3.5rem);animation:walk linear infinite}
+.walker b{display:block;animation:bob .4s ease-in-out infinite alternate}
+@keyframes walk{to{left:110%}}
+@keyframes bob{to{transform:translateY(-6px)}}
+@keyframes sway{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+dialog{margin:auto;width:min(92vw,620px);max-height:82vh;overflow:auto;padding:28px 24px;border:0;color:var(--ink);background:radial-gradient(circle,#f3e6c2 55%,#c9a96a);box-shadow:0 0 0 3px #7a5530,0 0 50px #000}
+dialog::backdrop{background:#10122599}
+dialog h2{text-align:center;margin-bottom:16px;color:var(--wine)}
+dialog h3{margin-top:14px}
+.close{float:right;background:none;border:0;font-size:1.4rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.card{background:#fff5;border:2px solid #7a5530;padding:14px;text-align:center}
+.face{font-size:3.5rem;text-align:center}
+.face img{max-width:60%}
+#map{position:relative;aspect-ratio:4/3;background:#cdb479;border:2px solid #7a5530}
+#map button{position:absolute;transform:translate(-50%,-50%);background:var(--paper);border:1px solid var(--ink);padding:2px 8px;font-size:.85rem;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+nav{flex-wrap:wrap;background:#efe3bff5;border-bottom:4px double #8a6a3a}
+nav button{color:#5a2f22;font:800 .95rem 'Nanum Myeongjo',serif;padding:2px 10px;line-height:1.4}
+nav button:hover{color:#2f6b5e}
+nav small{display:block;font:700 .75rem 'Cormorant SC',serif;letter-spacing:.14em;color:#8a6a3a}
+dialog h2{font-family:'Cormorant SC','Nanum Myeongjo',serif;letter-spacing:.1em}
+.flags{top:125px}
+#worldmap{width:100%;display:block;border:3px double #8a6a3a}
+.quest{border:1px solid #7a5530;background:#fff6;padding:10px;margin-top:10px}
+dialog:has(#wrap){width:96vw;max-width:1200px;padding:14px}
+#wrap{position:relative}
+#wrap button{position:absolute;width:13%;height:13%;transform:translate(-50%,-50%);background:none;border:2px solid transparent;border-radius:50%;padding:0}
+#wrap button:hover,#wrap button:focus{border-color:#6e2430;background:#fff3}
+dialog,dialog:has(#wrap){width:100%;height:100%;max-width:100%;max-height:100%;margin:0;padding:20px max(16px,calc(50% - 560px)) 40px;box-shadow:none}
+.close{position:sticky;top:0;z-index:2;background:#6e2430;color:#f3e6c2;width:44px;height:44px;border-radius:50%}
+#body{clear:both}
+#hist{position:relative}
+#hist img{width:100%;display:block}
+#hist button{position:absolute;top:24%;width:12.6%;height:64%;transform:translateX(-50%);background:none;border:2px solid transparent;padding:0}
+#hist button:hover,#hist button:focus{border-color:#6e2430;background:#fff2}
+dialog#box#box{position:fixed;top:0;bottom:0;left:0;right:0;height:auto;z-index:2}
+.jobtop{display:flex;justify-content:center;gap:10px}
+.jobtop button{flex:1;max-width:220px;padding:14px 4px;border:2px solid #7a5530;background:#fff7;font-weight:700}
+.jobtop button.on{background:#6e2430;color:#f3e6c2}
+.jobs{margin-top:20px;border-top:2px solid #7a5530;text-align:center}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.row span{border:2px solid #7a5530;background:#fff7;border-radius:4px;padding:4px 14px}
+.jtitle{margin:12px 0;padding:12px;text-align:center;font-weight:800;font-size:1.4rem;border:3px double #7a5530}
+.jgrid{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:16px;align-items:start}
+#stat{border:2px solid #7a5530;border-radius:10px;background:#fff6;min-height:320px;padding:10px;text-align:center}
+#stat p{display:flex;justify-content:space-between;border-bottom:1px solid #7a553066}
+.col{display:flex;flex-direction:column;gap:10px}
+.pill{border:2px solid #7a5530;border-radius:999px;background:#fff7;padding:8px 2px}
+.pill.on{background:#6e2430;color:#f3e6c2}
+.subs{border:2px solid #7a5530;border-radius:14px;padding:6px}
+.hrow{display:flex;flex-wrap:wrap;gap:8px}
+.hrow .pill{padding:6px 16px}
+#jv h3{text-align:left}
+.hrow{justify-content:flex-start}
+.jlist{margin-top:14px;padding-top:14px;border-top:2px solid #7a5530}
+#stat{background:radial-gradient(#202b52,#0b0f22);color:#f3dfa5;border:5px double #d8ae52;border-radius:6px;min-height:0}
+#stat svg{display:block;width:100%;max-width:460px;margin:auto;overflow:visible}
+.jgrid{grid-template-columns:3fr 1fr}
+#stat{background:#fff6;color:#3b2a1a;border:3px double #7a5530;padding:8px}
+#stat svg{max-width:240px}
+.jgrid{grid-template-columns:minmax(0,300px) minmax(0,130px);justify-content:start}
+.jgrid{display:flex;flex-wrap:wrap;align-items:flex-start}
+#stat{flex:0 1 300px}
+.subs{flex:0 0 110px}
+.emblem{width:240px;max-width:100%;margin-left:auto;align-self:center}
+</style>
+</head>
+<body>
+
+<div id="intro">
+  <div class="book" id="book">
+    <div class="page">대서고의 문이<br>열립니다</div>
+    <div class="cover"><h1>아르카디아<br>대서고</h1></div>
+  </div>
+  <button id="next" aria-label="책 펼치기">&gt;</button>
+</div>
+
+<nav hidden id="nav">
+  <button data-k="timeline"><small>Chronicle</small>연대표</button>
+  <button data-k="map"><small>Atlas</small>지도</button>
+  <button data-k="guild"><small>Guild</small>모험가 길드</button>
+  <button data-k="people"><small>Characters</small>등장인물</button>
+  <button data-k="races"><small>Bestiary</small>종족과 마물</button>
+  <button data-k="jobs"><small>Classes</small>직업</button>
+  <button data-k="economy"><small>Economy</small>경제</button>
+  <button data-k="quest"><small>Quest Board</small>의뢰게시판</button>
+</nav>
+
+<main id="market">
+  <!-- 영상 배경을 쓰려면 market.mp4를 같은 폴더에 넣고 아래 주석을 푸세요 -->
+  <!-- <video src="market.mp4" autoplay muted loop playsinline></video> -->
+  <div class="flags"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="stalls">
+    <div class="stall">⚗️🧪</div>
+    <div class="stall" style="--c:#2f6b5e">⚔️🛡️</div>
+    <div class="stall" style="--c:#394a8c">🍖🍞</div>
+    <div class="stall" style="--c:#8a6423">💎📜</div>
+  </div>
+  <div id="crowd"></div>
+</main>
+
+<dialog id="box"><button class="close" aria-label="닫기">✕</button><h2 id="title"></h2><div id="body"></div></dialog>
+<audio id="bgm" src="bgm.mp3" loop></audio>
+
+<script>
+// ▼ 등장인물은 임시입니다. 여기만 고치면 카드와 프로필이 바뀝니다. (img: "파일이름.png")
+const PEOPLE=[
+ {name:"임시 검사",icon:"🗡️",img:"",race:"인간",job:"검사",rank:"D급",text:"성격, 목표, 과거를 적어 주세요."},
+ {name:"임시 마법사",icon:"🔮",img:"",race:"엘프",job:"마법사",rank:"C급",text:"성격, 목표, 과거를 적어 주세요."},
+ {name:"임시 대장장이",icon:"🔨",img:"",race:"드워프",job:"연금술사",rank:"E급",text:"성격, 목표, 과거를 적어 주세요."}
+];
+const PLACES={
+ "에르델 왕국":[50,48,"대륙 중부의 강대국. 왕립 기사단과 마법학원이 유명하다."],
+ "실바니아 숲":[18,30,"엘프들이 사는 광대한 숲. 고대 마법과 정령 신앙이 남아 있다."],
+ "드워프 산맥":[55,14,"뛰어난 대장장이와 장인들의 땅. 희귀 광석과 마도구의 산지."],
+ "자유도시 아르벤":[36,74,"여러 종족과 모험가가 모이는 교역도시. 대륙 최대 길드 본부가 있다."],
+ "마계 경계지대":[82,58,"마족과 인간의 영토가 맞닿아 분쟁과 교류가 반복되는 곳."]
+};
+const $=s=>document.querySelector(s);
+const PAGES={
+ timeline:["아르카디아의 역사",`<div id="hist"><img src="history.jpg" alt="아르카디아의 역사"><button data-era="제1기: 창조의 시대|천지의 개벽과 다섯 신수의 탄생" aria-label="제1기 창조의 시대" style="left:11.1%"></button><button data-era="제2기: 신화의 시대|고대 종족의 출현과 신들의 도래" aria-label="제2기 신화의 시대" style="left:24.1%"></button><button data-era="제3기: 고대 문명의 시대|마법 제국의 번영과 고대 도시" aria-label="제3기 고대 문명의 시대" style="left:37%"></button><button data-era="제4기: 대전쟁의 시대|빛과 어둠의 대격돌, 세계의 위기" aria-label="제4기 대전쟁의 시대" style="left:50%"></button><button data-era="제5기: 재건의 시대|파괴된 문명의 재건과 새로운 희망" aria-label="제5기 재건의 시대" style="left:62.9%"></button><button data-era="제6기: 황금의 시대|번영하는 왕국과 평화의 전성기" aria-label="제6기 황금의 시대" style="left:75.9%"></button><button data-era="제7기: 혼돈의 시대|어둠의 징조와 다가오는 대혼돈" aria-label="제7기 혼돈의 시대" style="left:88.8%"></button></div><p id="era">그림 속 시대를 눌러 보세요.</p><p><a href="history.jpg" target="_blank">그림 크게 보기</a></p><h2>ARCADIA CALENDAR<br>아르카디아 고유 역법</h2><div class="quest"><b>현재: 통일력 1,527년 (T.L. 1527)</b><br>제16세기, 혼돈의 세기<p>최근 던전에서 비정상적인 마나 반응이 관측되고, 봉인되었던 마계의 균열이 다시 나타나기 시작했다. 고대 유적에서는 마왕과 관련된 기록이 발견되고 있다.</p></div><h3>연도 계산법</h3><p>세계가 창조되고 다섯 신수의 힘이 하나로 모인 날을 기준으로 삼는다. 연도는 세계력(世界曆)으로 계산하며, 창조 이전의 시대는 창세력(創世曆)으로 구분한다.</p><p><b>창세력(창력)</b>: 세계 창조 이전의 시대. 고대 문헌을 바탕으로 추정한 연도.<br><b>통일력(통력)</b>: 다섯 신수의 힘이 하나로 모인 날을 원년으로 삼는 공식 역법.</p><h3>세기 구분</h3><p>100년을 한 세기로 구분하며, 각 세기에는 역사적 사건을 상징하는 이름이 붙는다.</p><h3>제1세기 · 개벽의 세기</h3><p>다섯 신수의 힘이 하나로 모이며 통일력이 시작되었다. 세계 곳곳에 최초의 도시와 정착지가 세워졌다.</p><h3>제2세기 · 태동의 세기</h3><p>인간, 엘프, 드워프, 수인 등 여러 종족이 각자의 문명을 형성하기 시작했다.</p><h3>제3세기 · 번성의 세기</h3><p>마법과 연금술이 발전하고, 고대 왕국들이 등장했다. 종족 간 교역도 활발해졌다.</p><h3>제4세기 · 균열의 세기</h3><p>마계와 연결되는 균열이 곳곳에서 발견되었다. 마물의 출현이 증가하고 세계 곳곳에 혼란이 시작되었다.</p><h3>제5세기 · 멸망의 세기</h3><p>마왕이 세상에 모습을 드러냈으며, 종족 간 대전쟁이 벌어졌다. 다섯 신수의 힘을 빌려 마왕을 봉인하는 데 성공했다.</p><h3>제6세기 · 재건의 세기</h3><p>전쟁으로 무너진 문명을 재건하고 종족 간 동맹을 맺었다. 현재의 왕국과 주요 도시들이 이 시기에 형성되었다.</p><h3>제7세기 · 황금의 세기</h3><p>대륙 간 교역과 마법 연구가 크게 발전했다. 모험가 길드 연합의 기반도 마련되었다.</p><h3>제8세기 · 개척의 세기</h3><p>미지의 대륙과 던전 탐사가 활발해졌다. 새로운 마도구와 기술이 등장했다.</p><h3>제9세기 · 교류의 세기</h3><p>국가 간 외교와 무역이 확대되었으며, 종족 간 교류도 활발해졌다.</p><h3>제10세기 · 번영의 세기</h3><p>왕국과 자유도시들이 전성기를 맞이했다. 길드와 상업 연합의 영향력이 커졌다.</p><h3>제11세기 · 발견의 세기</h3><p>고대 유적과 잊힌 마법 문헌이 다수 발견되었다. 성석을 활용한 마도공학이 발전했다.</p><h3>제12세기 · 분쟁의 세기</h3><p>자원과 영토를 둘러싼 국가 간 분쟁이 잦아졌다. 마계 경계지대에서도 충돌이 발생했다.</p><h3>제13세기 · 봉쇄의 세기</h3><p>마계의 균열이 다시 나타나기 시작했다. 각국은 국경 방어와 마물 토벌에 힘을 쏟았다.</p><h3>제14세기 · 침묵의 세기</h3><p>고대 유적과 신수에 관한 기록이 점차 사라졌다. 일부 왕국에서는 과거의 전쟁과 마왕에 대한 연구를 금지했다.</p><h3>제15세기 · 불길의 세기</h3><p>대륙 곳곳에서 강력한 마물과 이상 현상이 발생했다. 마왕의 봉인이 약해지고 있다는 소문이 퍼졌다.</p><h3>제16세기 · 혼돈의 세기</h3><p>현재. 던전의 이상 증식과 마계의 움직임이 포착되고 있다. 세계는 다시 한번 거대한 위기를 맞이할 조짐을 보인다.</p><h3>달력 체계</h3><p>1년 360일, 12개월, 1개월 30일, 1주 6일. 열두 달은 다섯 신수와 자연 현상을 상징한다.</p><div class="grid"><div class="card">1월<br><b>천룡월</b></div><div class="card">2월<br><b>빙봉월</b></div><div class="card">3월<br><b>사자월</b></div><div class="card">4월<br><b>해린월</b></div><div class="card">5월<br><b>흑룡월</b></div><div class="card">6월<br><b>새벽월</b></div><div class="card">7월<br><b>안개의 달</b></div><div class="card">8월<br><b>풍요의 달</b></div><div class="card">9월<br><b>황혼월</b></div><div class="card">10월<br><b>별의 달</b></div><div class="card">11월<br><b>서리의 달</b></div><div class="card">12월<br><b>순환월</b></div></div>`],
+ races:["종족과 마물",`<h3>종족</h3><p>인간, 엘프, 드워프, 수인, 용족, 마족. 수명과 신체, 관습이 서로 다르다. 차별과 갈등이 있지만 여러 도시에서 공존한다.</p><h3>마물</h3><p>슬라임, 고블린, 오크, 트롤, 와이번 등. 자연 발생하거나 마나로 변이하며, 일부는 인간과 교류한다.</p>`],
+ jobs:["직업 계보",`<div id="jv"><div class="jobtop"><button data-job="0">전투 직업</button><button data-job="1">생활 직업</button><button data-job="2">특수 직업</button></div></div>`],
+ economy:["경제",`<p>자유도시 아르벤은 교역도시이며, 드워프 산맥은 희귀 광석과 마도구의 산지다.</p><h3>화폐와 물가 (임시 설정)</h3><p>금화 1 = 은화 100, 은화 1 = 동화 100<br>빵 한 개 동화 5, 여관 하루 은화 3</p>`],
+ quest:["의뢰게시판",`<p>아래 의뢰는 예시입니다.</p><div class="quest"><b>[F급] 약초 채집</b><br>보수: 은화 5</div><div class="quest"><b>[E급] 실종된 고양이 수색</b><br>보수: 은화 8</div><div class="quest"><b>[C급] 상단 호위</b><br>보수: 금화 2</div>`],
+ world:["아르카디아",`<p>검과 마법, 신과 마물, 고대 유적과 던전이 있는 세계. 인간, 엘프, 드워프, 수인, 용족 등이 왕국과 도시를 이루며 살아간다.</p><h3>마나</h3><p>신들이 남긴 마력의 근원. 마법, 연금술, 마도구의 바탕이며, 지나치게 응축되면 던전이 생긴다.</p><h3>종족</h3><p>인간, 엘프, 드워프, 수인, 용족, 마족. 차별과 갈등이 있지만 여러 도시에서 공존한다.</p><h3>마물</h3><p>슬라임, 고블린, 오크, 트롤, 와이번 등. 모두가 악의적인 것은 아니다.</p>`],
+ history:["역사와 예언",`<h3>신들의 유산</h3><p>과거 신들이 남긴 마나가 세계 곳곳에 흐른다.</p><h3>현재</h3><p>대체로 평화롭지만 국경 분쟁, 몬스터 습격, 던전 폭주가 끊이지 않는다.</p><h3>《종말의 회귀자》</h3><p>마왕의 부활과 대륙의 멸망을 막으려 과거로 돌아온 영웅의 이야기. 당신은 그 소설 속에서 비중이 거의 없던 모험가가 되었다. 당신의 행동에 따라 흐름은 달라진다.</p>`],
+ guild:["모험가 길드",`<p>의뢰 접수, 보상 지급, 파티 등록, 등급 심사를 맡는다.</p><h3>등급</h3><p>F급부터 S급까지. 전투력뿐 아니라 실적, 협동, 신뢰도를 함께 본다.</p><h3>파티</h3><p>파티장은 의뢰 선정, 분배, 작전을 담당하지만 절대적인 권력은 없다.</p>`]
+};
+// ▼ 직업 목록: '대표직업>연계직업,연계직업' 형식
+const JOBS=[
+ ["전투 직업",[["전투 계열","검사>기사,전사 궁수 창술사 암살자 도적 무투가"],["마법 계열","마법사 마검사 소환사 정령술사 사령술사 환술사"],["신성·지원 계열","성직자 성기사 치유사 음유시인 결계술사"]]],
+ ["생활 직업",[["생산·생활 계열","연금술사 대장장이 마도공학자 조련사 상인 약초학자"]]],
+ ["특수 직업",[["특수 계열","용기사 예언자 룬술사 신수의_사도 무직"]]]
+];
+// ▼ 직업 스탯: [STR,AGI,VIT,INT,MAG,DEX,색1,색2,특징]
+const STATS={
+ "검사":[85,75,75,55,20,80,"#c0392b","#cfd3d8","근력, 민첩성, 정확도가 균형 잡힌 근접 전투형"],
+ "기사":[85,55,95,65,35,65,"#d8ae52","#2f4f9e","높은 체력과 방어력 중심의 중장갑 전투형"],
+ "전사":[95,45,95,40,10,55,"#b01030","#444444","압도적인 근력과 체력의 물리 공격형"],
+ "궁수":[50,90,55,65,20,95,"#3d8b55","#cfd3d8","민첩성과 정확도가 극도로 높은 원거리 공격형"],
+ "창술사":[80,75,75,55,20,85,"#b98a52","#e8822d","근력과 정확도, 민첩성을 쓰는 정밀 전투형"],
+ "암살자":[65,100,50,65,25,95,"#8e55c7","#4a3a5a","극한의 민첩성과 정확도를 바탕으로 한 기습형"],
+ "도적":[45,90,55,65,15,95,"#aab0b8","#3f6b4a","민첩성, 손재주, 상황 판단에 특화된 기술형"],
+ "무투가":[85,85,85,50,20,75,"#e8822d","#f0c24b","근력, 민첩성, 체력을 고루 갖춘 육체 전투형"],
+ "마법사":[20,55,40,95,100,70,"#3f7fe0","#cfd3d8","지능과 마력이 압도적인 순수 마법형"],
+ "마검사":[85,85,75,75,85,80,"#8e55c7","#3f7fe0","물리 전투와 마법이 조화를 이루는 복합 전투형"],
+ "소환사":[25,50,45,85,95,65,"#9b5fd6","#c9a0f0","지능과 마력으로 소환수를 다루는 마법형"],
+ "정령술사":[25,60,50,85,95,75,"#2fb8b0","#8fd0f5","자연과 원소의 힘을 다루는 정밀 마법형"],
+ "사령술사":[20,45,45,95,100,65,"#6b3a8f","#333333","지능과 마력에 집중된 사령 마법 특화형"],
+ "환술사":[20,75,45,95,85,80,"#b93a86","#cfd3d8","지능, 민첩성, 마법을 이용한 교란·환각 특화형"],
+ "성직자":[25,45,60,85,95,65,"#f2efe6","#e8c14b","신성 마법과 치유에 특화된 지원형"],
+ "성기사":[85,55,95,65,85,60,"#ece9df","#d8ae52","높은 체력과 신성 마법을 겸비한 방어형 전투 직업"],
+ "치유사":[20,55,55,85,100,75,"#9bd65a","#f2f2f2","마력, 지능, 정밀한 치유 기술의 회복형"],
+ "음유시인":[30,75,50,80,75,90,"#2fb8b0","#d8ae52","민첩성, 손재주, 마법을 이용한 보조·강화형"],
+ "결계술사":[20,45,75,95,95,75,"#3f7fe0","#e4ecf5","지능과 마력으로 방어 결계를 구축하는 특수 지원형"],
+ "연금술사":[20,50,45,95,80,85,"#2fbf7f","#d8ae52","지능과 손재주를 활용한 물약·특수 물질 제작형"],
+ "대장장이":[85,35,90,65,30,95,"#e8822d","#8c98a6","높은 근력, 체력, 정밀한 제작 기술의 장인형"],
+ "마도공학자":[30,55,50,100,85,90,"#3f7fe0","#b9964a","지능과 손재주로 마도구와 기계를 만드는 기술형"],
+ "조련사":[65,75,70,70,45,85,"#9a6b3f","#4f8f4a","민첩성, 정확도, 생물 이해도가 높은 조련형"],
+ "상인":[30,55,50,90,25,85,"#e8c14b","#8a5a2f","지능, 손재주, 거래와 협상에 특화"],
+ "약초학자":[25,60,55,90,65,90,"#9bd65a","#e8c14b","지능, 정확도, 약초 지식과 채집 기술에 특화"],
+ "용기사":[95,80,90,65,75,80,"#b01030","#e8c14b","강력한 근력과 체력, 용의 힘을 쓰는 고위 전투형"],
+ "예언자":[15,45,40,100,95,70,"#4a58a8","#cfd3d8","지능과 마력이 극도로 높고 예지와 통찰에 특화"],
+ "룬술사":[25,50,50,95,95,90,"#8e55c7","#e8c14b","고대 문자와 마법을 다루며 룬 제작에 특화"],
+ "신수의 사도":[80,75,85,85,95,80,"#f4f1e4","#f0c24b","다섯 신수의 힘으로 신체와 마력이 균형 있게 발달"],
+ "무직":[40,40,40,40,40,40,"#8a8a8a","#cfd3d8","특정 분야에 특화되지 않은 기본 능력치"],
+};
+function stats(n){
+ const v=STATS[n],info=v[8],K=['STR','AGI','VIT','INT','MAG','DEX'];
+ const pt=(i,r)=>{const a=(i*60-90)*Math.PI/180;return (150+r*Math.cos(a)).toFixed(1)+','+(150+r*Math.sin(a)).toFixed(1)};
+ const hex=f=>K.map((_,i)=>pt(i,f(i))).join(' ');
+ $('#stat').innerHTML=`<b>${n}</b><svg viewBox="0 0 300 300" role="img" aria-label="${K.map((k,i)=>k+' '+v[i]).join(', ')}">
+ ${[20,40,60,80,100].map(q=>`<polygon points="${hex(()=>q)}" fill="none" stroke="#7a5530" opacity=".45"/>`).join('')}
+ ${K.map((_,i)=>`<path d="M150,150L${pt(i,100)}" stroke="#7a5530" opacity=".45"/>`).join('')}
+ <polygon points="${hex(i=>v[i])}" fill="#6e2430" fill-opacity=".4" stroke="#6e2430" stroke-width="2.5"/>
+ ${K.map((k,i)=>{const [x,y]=pt(i,124).split(',');return `<text x="${x}" y="${y}" text-anchor="middle" fill="#3b2a1a" font-size="15">${k}<tspan x="${x}" dy="16" font-weight="700">${v[i]}</tspan></text>`}).join('')}</svg><small>${info}</small>`;
+}
+// ▼ 직업 문장 이미지
+const EMBLEM={검사:'sword',마법사:'mage',궁수:'bow',성직자:'priest'};
+function jobView(g,c,j){
+ const [title,cats]=JOBS[g];
+ let h=`<button data-jobhome>‹ 직업 갈래</button><div class="jtitle">${title}</div><div class="hrow cats">${cats.map(([n],i)=>`<button data-g="${g}" data-cat="${i}" class="pill${i===c?' on':''}">${n}</button>`).join('')}</div>`;
+ if(c<0){$('#jv').innerHTML=h;return}
+ const items=cats[c][1].split(' ').map(x=>x.replaceAll('_',' ').split('>'));
+ const [main,more]=items[j], subs=more?[main,...more.split(',')]:[main];
+ $('#jv').innerHTML=h+`<div class="hrow jlist">${items.map(([x],i)=>`<button data-g="${g}" data-c="${c}" data-pick="${i}" class="pill${i===j?' on':''}">${x}</button>`).join('')}</div><div class="jgrid"><div id="stat"></div>${more?`<div class="col subs">${subs.map((n,i)=>`<button data-sub="${n}" class="pill${i?'':' on'}">${n}</button>`).join('')}</div>`:''}${EMBLEM[main]?`<img class="emblem" src="${EMBLEM[main]}.png" alt="${main} 문장">`:''}</div>`;
+ stats(main);
+}
+function show(title,html){$('#title').textContent=title;$('#body').innerHTML=html;if(!$('#box').open)$('#box').show();$('#box').style.top=$('#nav').offsetHeight+'px';$('#box').scrollTop=0}
+function people(){
+ show("등장인물",`<div class="grid">${PEOPLE.map((p,i)=>`<button class="card" data-p="${i}"><div class="face">${p.icon}</div>${p.name}</button>`).join('')}</div>`)
+}
+const LANDS=[
+ ["발테론",24,24,"신수 빙봉(氷鳳). 북서쪽의 눈 덮인 산악 대륙."],
+ ["아르카디아 대륙",48,50,"신수 천룡(天龍). 세계 중앙의 대륙."],
+ ["아르모스",81,44,"신수 해린(海麟). 동쪽의 섬들로 이루어진 땅."],
+ ["이스칼",20,74,"신수 사자신수(獅子神獸). 남서쪽의 사막 대륙."],
+ ["마계",72,79,"신수 흑룡(黑龍). 남동쪽의 어두운 대륙."]
+];
+function map(){
+ show("The World of Arcadia",`<div id="wrap"><img id="worldmap" src="map.jpg" alt="아르카디아 세계지도">${LANDS.map(([n,x,y],i)=>`<button data-land="${i}" aria-label="${n}" style="left:${x}%;top:${y}%"></button>`).join('')}</div><p id="land">대륙을 눌러 보세요.</p><p><a href="map.jpg" target="_blank">지도 크게 보기</a></p>`)
+}
+addEventListener('resize',()=>$('#box').style.top=$('#nav').offsetHeight+'px');
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#box').close()});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const {k,p,m}=b.dataset;
+ const d=b.dataset;
+ if(d.job)jobView(+d.job,-1,0);
+ if(d.cat)jobView(+d.g,+d.cat,0);
+ if(d.pick)jobView(+d.g,+d.c,+d.pick);
+ if(d.sub){document.querySelectorAll('[data-sub]').forEach(x=>x.classList.toggle('on',x===b));stats(d.sub)}
+ if('jobhome' in d)show(...PAGES.jobs);
+ if(b.dataset.era){const [n,d]=b.dataset.era.split('|');$('#era').innerHTML=`<b>${n}</b><br>${d}`}
+ if(b.dataset.land){const l=LANDS[b.dataset.land];$('#land').innerHTML=`<b>${l[0]}</b><br>${l[3]}`}
+ if(k==='people')people();else if(k==='map')map();else if(k)show(...PAGES[k]);
+ if(p){const c=PEOPLE[p];show(c.name,`<div class="face">${c.img?`<img src="${c.img}" alt="${c.name}">`:c.icon}</div><p>종족: ${c.race}<br>직업: ${c.job}<br>등급: ${c.rank}</p><p>${c.text}</p><p><button data-k="people">목록으로</button></p>`)}
+ if(m)$('#info').textContent=PLACES[m][2];
+ if(b.className==='close')$('#box').close();
+});
+$('#next').onclick=()=>{
+ $('#next').hidden=true;
+ $('#book').classList.add('open');
+ $('#bgm').play().catch(()=>{});
+ setTimeout(()=>{$('#intro').classList.add('fade');$('#nav').hidden=false},1700);
+ setTimeout(()=>$('#intro').hidden=true,2600);
+};
+['🧝','🧙','🧔','🐺','🧑‍🌾','🐉','💂','🐈'].forEach((c,i)=>{
+ $('#crowd').insertAdjacentHTML('beforeend',`<span class="walker" style="bottom:${3+i*7%22}%;z-index:${2-(i*7%22>10)};animation-duration:${11+i*3%9}s;animation-delay:-${i*2.7}s"><b>${c}</b></span>`)
+});
+</script>
+</body>
+</html>
